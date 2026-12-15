@@ -338,6 +338,36 @@ function searchForm(value) {
   return form;
 }
 
+const GEO_API = "https://geocoding-api.open-meteo.com/v1/search";
+
+async function searchPlaces(name) {
+  const params = new URLSearchParams({
+    name,
+    count: 5,
+    language: "ru",
+    format: "json",
+  });
+
+  let url;
+  if (DEMO) {
+    url = "demo/search.json"; // запасной режим без интернета
+  } else {
+    url = `${GEO_API}?${params}`;
+  }
+
+  console.log(`запрос: ${url}`);
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`сервер ответил ${response.status}`);
+  }
+
+  const data = await response.json();
+  if (DEMO) {
+    return data[name.toLowerCase()] || {};
+  }
+  return data;
+}
+
 function showSearch(text) {
   const query = decodeURIComponent(text || "");
   const form = searchForm(query);
