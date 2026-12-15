@@ -388,5 +388,67 @@ function showSearch(text) {
 
 ROUTES.search = showSearch;
 
+function placeLink(p) {
+  const text = `${p.name}, ${p.country ?? "страна не указана"}`;
+  const link = el("a", "city-link", text);
+  const name = encodeURIComponent(p.name);
+  link.href = `#/place/${p.latitude}/${p.longitude}/${name}`;
+  link.append(el("span", "place-meta", p.admin1 ?? "регион не указан"));
+  return link;
+}
+
+async function showSearch(text) {
+  const query = decodeURIComponent(text || "");
+  const form = searchForm(query);
+
+  if (!query) {
+    show("Поиск места", form, message("Введите название города и нажмите «Найти»."));
+    return;
+  }
+
+  if (query.length < 2) {
+    show("Поиск места", form, message("Нужно хотя бы 2 буквы.", "error"));
+    return;
+  }
+
+  console.log(`ищем: ${query}`);
+  const myHash = location.hash;
+  show("Поиск места", form, message(`Ищем «${query}»...`, "loading"));
+
+  try {
+    const data = await searchPlaces(query);
+    if (location.hash !== myHash) {
+      return;
+    }
+
+    const places = data.results ?? [];
+    console.log(`найдено: ${places.length}`);
+
+    if (places.length === 0) {
+      show("Поиск места", form, message(`По запросу «${query}» ничего не найдено.`));
+      return;
+    }
+
+    const list = el("ul", "city-list");
+    for (const p of places) {
+      const li = el("li");
+      li.append(placeLink(p));
+      list.append(li);
+    }
+
+    show("Поиск места", form, list);
+  } catch (error) {
+    if (location.hash !== myHash) {
+      return;
+    }
+    show(
+      "Поиск места",
+      form,
+      message(`Не удалось найти: ${error.message}`, "error"),
+      retryButton(),
+    );
+  }
+}
+
 // ===== Запуск =====
 router();
