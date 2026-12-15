@@ -328,11 +328,64 @@ function searchForm(value) {
   input.value = value;
 
   const btn = el("button", "btn", "Найти");
+  const list = el("ul", "suggest");
 
-  form.append(input, btn);
+  form.append(input, btn, list);
+
+  let timer = 0;
+
+  input.addEventListener("input", () => {
+    clearTimeout(timer);
+    const q = input.value.trim();
+
+    if (q.length < 2) {
+      list.replaceChildren();
+      return;
+    }
+
+    timer = setTimeout(async () => {
+      try {
+        const data = await searchPlaces(q);
+        if (input.value.trim() !== q) {
+          return;
+        }
+        const places = data.results ?? [];
+        list.replaceChildren();
+
+        for (const p of places) {
+          const li = el("li");
+          const itemBtn = el("button", "suggest-item");
+          itemBtn.type = "button";
+          const region = p.admin1 ? `, ${p.admin1}` : "";
+          const country = p.country ? `, ${p.country}` : "";
+          itemBtn.textContent = `${p.name}${region}${country}`;
+
+          itemBtn.addEventListener("mousedown", (event) => {
+            event.preventDefault();
+            const name = encodeURIComponent(p.name);
+            list.replaceChildren();
+            location.hash = `#/place/${p.latitude}/${p.longitude}/${name}`;
+          });
+
+          li.append(itemBtn);
+          list.append(li);
+        }
+      } catch {
+        list.replaceChildren();
+      }
+    }, 250);
+  });
+
+  input.addEventListener("blur", () => {
+    setTimeout(() => {
+      list.replaceChildren();
+    }, 150);
+  });
 
   form.addEventListener("submit", (event) => {
-    event.preventDefault(); // без этого браузер перезагрузит страницу
+    event.preventDefault();
+    clearTimeout(timer);
+    list.replaceChildren();
     const query = input.value.trim();
     console.log(`поиск: ${query}`);
     location.hash = `#/search/${encodeURIComponent(query)}`;
