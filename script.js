@@ -273,7 +273,7 @@ async function showWeek(slug) {
       return;
     }
     const days = toDays(data);
-    show(city.name, top, forecastList(days));
+    show(city.name, top, forecastList(days), message(umbrella(days)));
   } catch (error) {
     const text = `Не удалось загрузить прогноз: ${error.message}`;
     show(city.name, top, message(text, "error"), retryButton());
@@ -488,6 +488,19 @@ function warmestDay(days) {
   });
   const name = dayName(days[best].date, best);
   return `Теплее всего: ${name}, ${Math.round(days[best].max)}°`;
+}
+
+function umbrella(days) {
+  const wet = [];
+  days.forEach((d, i) => {
+    if (d.rain >= 50) {
+      wet.push(dayName(d.date, i));
+    }
+  });
+  if (wet.length === 0) {
+    return "Зонт на этой неделе не нужен";
+  }
+  return `Зонт пригодится: ${wet.join("; ")}`;
 }
 
 async function showPlaceWeek(lat, lon, name) {
