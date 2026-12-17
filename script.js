@@ -211,6 +211,7 @@ async function showCity(slug) {
     showNotFound(); // #/city/paris — такого города нет
     return;
   }
+  const top = tabs(`#/city/${city.slug}`, "now");
   const myHash = location.hash; // запомнили, на каком экране начали
   show(city.name, message("Загружаем погоду…", "loading"));
   try {
@@ -218,7 +219,7 @@ async function showCity(slug) {
     if (location.hash !== myHash) {
       return; // пока ждали ответ, ушли на другой экран
     }
-    show(city.name, weatherCard(data));
+    show(city.name, top, weatherCard(data));
     console.log(`${city.name}: ${data.current.temperature_2m}°C`);
   } catch (error) {
     const text = `Не удалось загрузить погоду: ${error.message}`;
@@ -226,7 +227,54 @@ async function showCity(slug) {
   }
 }
 
-ROUTES.city = showCity;
+function tabs(base, active) {
+  const box = el("nav", "tabs");
+  const now = el("a", "tab", "Сейчас");
+  now.href = base;
+  const week = el("a", "tab", "7 дней");
+  week.href = `${base}/week`;
+
+  if (active === "week") {
+    week.classList.add("is-active");
+  } else {
+    now.classList.add("is-active");
+  }
+
+  box.append(now, week);
+  return box;
+}
+
+async function showWeek(slug) {
+  const city = CITIES.find((c) => c.slug === slug);
+  if (city === undefined) {
+    showNotFound();
+    return;
+  }
+  const top = tabs(`#/city/${city.slug}`, "week");
+  const myHash = location.hash;
+  show(city.name, top, message("Загружаем прогноз…", "loading"));
+  try {
+    const data = await getForecast(city);
+    if (location.hash !== myHash) {
+      return;
+    }
+    const days = toDays(data);
+    show(city.name, top, forecastList(days));
+  } catch (error) {
+    const text = `Не удалось загрузить прогноз: ${error.message}`;
+    show(city.name, top, message(text, "error"), retryButton());
+  }
+}
+
+function showCityTab(slug, viewName) {
+  if (viewName === "week") {
+    showWeek(slug);
+  } else {
+    showCity(slug);
+  }
+}
+
+ROUTES.city = showCityTab;
 
 // ===== Главная: последний открытый город =====
 window.addEventListener("hashchange", () => {
