@@ -461,22 +461,72 @@ async function showPlace(lat, lon, name) {
     showNotFound(); // в адресе не числа
     return;
   }
+  const encodedName = encodeURIComponent(name || "Место");
+  const top = tabs(`#/place/${lat}/${lon}/${encodedName}`, "now");
+
   const myHash = location.hash;
-  show(place.name, message("Загружаем погоду…", "loading"));
+  show(place.name, top, message("Загружаем погоду…", "loading"));
   try {
     const data = await getWeather(place);
     if (location.hash !== myHash) {
       return;
     }
-    show(place.name, weatherCard(data));
+    show(place.name, top, weatherCard(data));
     console.log(`${place.name}: ${data.current.temperature_2m}°C`);
   } catch (error) {
     const text = `Не удалось загрузить погоду: ${error.message}`;
-    show(place.name, message(text, "error"), retryButton());
+    show(place.name, top, message(text, "error"), retryButton());
   }
 }
 
-ROUTES.place = showPlace;
+function warmestDay(days) {
+  let best = 0;
+  days.forEach((d, i) => {
+    if (d.max > days[best].max) {
+      best = i;
+    }
+  });
+  const name = dayName(days[best].date, best);
+  return `Теплее всего: ${name}, ${Math.round(days[best].max)}°`;
+}
+
+async function showPlaceWeek(lat, lon, name) {
+  const place = {
+    slug: "place",
+    name: decodeURIComponent(name || "Место"),
+    lat: Number(lat),
+    lon: Number(lon),
+  };
+  if (Number.isNaN(place.lat) || Number.isNaN(place.lon)) {
+    showNotFound();
+    return;
+  }
+  const encodedName = encodeURIComponent(name || "Место");
+  const top = tabs(`#/place/${lat}/${lon}/${encodedName}`, "week");
+  const myHash = location.hash;
+  show(place.name, top, message("Загружаем прогноз…", "loading"));
+  try {
+    const data = await getForecast(place);
+    if (location.hash !== myHash) {
+      return;
+    }
+    const days = toDays(data);
+    show(place.name, top, forecastList(days), message(warmestDay(days)));
+  } catch (error) {
+    const text = `Не удалось загрузить прогноз: ${error.message}`;
+    show(place.name, top, message(text, "error"), retryButton());
+  }
+}
+
+function showPlaceTab(lat, lon, name, viewName) {
+  if (viewName === "week") {
+    showPlaceWeek(lat, lon, name);
+  } else {
+    showPlace(lat, lon, name);
+  }
+}
+
+ROUTES.place = showPlaceTab;
 
 // ===== Подсказки при вводе: запрос после паузы =====
 let hintTimer = null;
