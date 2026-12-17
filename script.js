@@ -502,5 +502,17 @@ function toDays(data) {
     rain: d.precipitation_probability_max[i],
   }));
 }
+
+function dayName(date, i) {
+  if (i === 0) {
+    return "Сегодня";
+  }
+  const d = new Date(`${date}T00:00`);
+  return d.toLocaleDateString("ru-RU", {
+    weekday: "short",
+    day: "numeric",
+    mouth: "short",
+  });
+}
 // ===== Запуск =====
 router(); // первый экран — по адресу, с которым открыли страницу
