@@ -162,6 +162,25 @@ function showCities() {
 
 ROUTES.cities = showCities;
 
+const cache = new Map();
+const TEN_MINUTES = 10 * 60 * 1000;
+
+async function getJson(url) {
+  const saved = cache.get(url);
+  if (saved !== undefined && Date.now() - saved.time < TEN_MINUTES) {
+    console.log(`из кэша: ${url}`);
+    return saved.data;
+  }
+  console.log(`запрос: ${url}`);
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`сервер ответил ${response.status}`);
+  }
+  const data = await response.json();
+  cache.set(url, { time: Date.now(), data });
+  return data;
+}
+
 // ===== Запрос к Open-Meteo =====
 const FIELDS = ["temperature_2m", "relative_humidity_2m", "weather_code", "wind_speed_10m"];
 
@@ -180,12 +199,7 @@ async function getWeather(city) {
   if (DEMO) {
     url = `demo/${city.slug}.json`; // запасной режим без интернета
   }
-  console.log(`запрос: ${url}`);
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`сервер ответил ${response.status}`);
-  }
-  return response.json();
+  return getJson(url);
 }
 
 // ===== Карточка погоды из ответа API =====
