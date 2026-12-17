@@ -492,5 +492,15 @@ async function getForecast(city) {
   return getJson(url);
 }
 
+function toDays(data) {
+  const d = data.daily;
+  return d.time.map((date, i) => ({
+    date: date,
+    code: d.weather_code[i],
+    max: d.temperature_2m_max[i],
+    min: d.temperature_2m_min[i],
+    rain: d.precipitation_probability_max[i],
+  }));
+}
 // ===== Запуск =====
 router(); // первый экран — по адресу, с которым открыли страницу
