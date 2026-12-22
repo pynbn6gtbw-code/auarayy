@@ -4,7 +4,7 @@ import { getWeather, searchPlaces, getForecast } from "./api.js";
 import { loadFavorites, saveFavorites, isFavorite } from "./storage.js";
 import { el, show, message, retryButton } from "./ui.js";
 import { toDays, forecastList, warmestDay } from "./days.js";
-import { getPosition, nearestCity } from "./geo.js";
+import { getPosition, nearestCity, watchPlace } from "./geo.js";
 
 console.log("main.js подключен — это модуль");
 
@@ -541,12 +541,44 @@ async function showWeatherAt(pos, note) {
   const near = nearestCity(pos, CITIES);
   const link = el("a", "city-link", near.city.name);
   link.href = `#/city/${near.city.slug}`;
-  const nearBox = el("p", "meta", `Ближайший город: ≈ ${Math.round(near.km)} км — `);
+  const nearBox = el("p", "meta", `До города ${near.city.name}: ${Math.round(near.km)} км — `);
   nearBox.append(link);
-  show("Рядом со мной", note, weatherCard(data), nearBox);
+  const btn = followButton(nearBox);
+  show("Рядом со мной", note, weatherCard(data), nearBox, btn);
 }
 
 ROUTES.here = showHere;
+
+let stopWatch = null; // функция «перестать следить» или null
+
+function followButton(line) {
+  const btn = el("button", "btn btn-small", "Следить");
+  btn.addEventListener("click", () => {
+    if (stopWatch) {
+      stopWatch();
+      stopWatch = null;
+    }
+    btn.disabled = true;
+    stopWatch = watchPlace(
+      (pos) => {
+        const near = nearestCity(pos, CITIES);
+        line.textContent = `До города ${near.city.name}: ${Math.round(near.km)} км`;
+      },
+      (error) => {
+        line.textContent = error.message;
+      },
+    );
+  });
+  return btn;
+}
+
+window.addEventListener("hashchange", () => {
+  if (stopWatch !== null) {
+    stopWatch();
+    stopWatch = null;
+    console.log("слежение остановлено");
+  }
+});
 
 // ===== Нет интернета: полоса над экраном =====
 const OFFLINE_TEXT = "Нет интернета — новые данные не загрузятся";

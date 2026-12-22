@@ -48,3 +48,12 @@ export function nearestCity(pos, cities) {
   }
   return best;
 }
+
+export function watchPlace(onPlace, onError) {
+  const id = navigator.geolocation.watchPosition(
+    (pos) => onPlace(toPlace(pos)),
+    (error) => onError(new Error(GEO_TEXT[error.code] || error.message)),
+    { timeout: 10000, maximumAge: 10 * 60 * 1000 },
+  );
+  return () => navigator.geolocation.clearWatch(id);
+}
