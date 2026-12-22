@@ -26,3 +26,25 @@ export function getPosition() {
     );
   });
 }
+
+export function distanceKm(a, b) {
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(b.lat - a.lat);
+  const dLon = toRad(b.lon - a.lon);
+  const s1 = Math.sin(dLat / 2);
+  const s2 = Math.sin(dLon / 2);
+  const h = s1 * s1 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * s2 * s2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+export function nearestCity(pos, cities) {
+  let best = null;
+  for (const city of cities) {
+    const km = distanceKm(pos, city);
+    if (best === null || km < best.km) {
+      best = { city, km };
+    }
+  }
+  return best;
+}

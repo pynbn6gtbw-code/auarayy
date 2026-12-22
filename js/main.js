@@ -4,7 +4,7 @@ import { getWeather, searchPlaces, getForecast } from "./api.js";
 import { loadFavorites, saveFavorites, isFavorite } from "./storage.js";
 import { el, show, message, retryButton } from "./ui.js";
 import { toDays, forecastList, warmestDay } from "./days.js";
-import { getPosition } from "./geo.js";
+import { getPosition, nearestCity } from "./geo.js";
 
 console.log("main.js подключен — это модуль");
 
@@ -534,7 +534,12 @@ async function showWeatherAt(pos, note) {
     lat: pos.lat,
     lon: pos.lon,
   });
-  show("Рядом со мной", note, weatherCard(data));
+  const near = nearestCity(pos, CITIES);
+  const link = el("a", "city-link", near.city.name);
+  link.href = `#/city/${near.city.slug}`;
+  const nearBox = el("p", "meta", `Ближайший город: ≈ ${Math.round(near.km)} км — `);
+  nearBox.append(link);
+  show("Рядом со мной", note, weatherCard(data), nearBox);
 }
 
 ROUTES.here = showHere;
