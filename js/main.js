@@ -144,6 +144,9 @@ function showLastCity() {
   const slug = localStorage.getItem("lastCity") || "almaty";
   console.log(`главная: ${slug}`);
   showCity(slug);
+  const hereLink = el("a", "city-link", "Погода рядом со мной");
+  hereLink.href = "#/here";
+  document.querySelector("#app")?.append(hereLink);
 }
 
 ROUTES.home = showLastCity;
@@ -509,10 +512,9 @@ function showHere() {
   btn.addEventListener("click", () => locate());
   show("Рядом со мной", message("Нажмите кнопку — браузер спросит разрешение."), btn);
 }
-
 async function locate() {
   const myHash = location.hash;
-  show("Рядом со мной", message("Определяем место...", "loading"));
+  show("Рядом со мной", message("Определяем место…", "loading"));
   try {
     const pos = await getPosition();
     if (location.hash !== myHash) {
@@ -523,7 +525,9 @@ async function locate() {
     if (location.hash !== myHash) {
       return;
     }
-    show("Рядом со мной", message(`Не получилось: ${error.message}`, "error"), retryButton());
+    const again = el("button", "btn", "Попробовать снова");
+    again.addEventListener("click", () => locate());
+    show("Рядом со мной", message(`Не получилось: ${error.message}`, "error"), again);
   }
 }
 
