@@ -1,7 +1,7 @@
 // storage.js — избранное в localStorage
 
 // ===== Избранное: массив в localStorage =====
-const FAV_KEY = 'favorites';
+const FAV_KEY = "favorites";
 
 export function loadFavorites() {
   try {
@@ -20,4 +20,27 @@ export function saveFavorites(list) {
 // ===== Кнопка ☆: добавить или убрать из избранного =====
 export function isFavorite(hash) {
   return loadFavorites().some((f) => f.hash === hash);
+}
+
+const LAST_KEY = "last-place";
+
+export function saveLastPlace(pos) {
+  const item = {
+    lat: pos.lat,
+    lon: pos.lon,
+    time: Date.now(),
+  };
+  localStorage.setItem(LAST_KEY, JSON.stringify(item));
+}
+
+export function loadLastPlace() {
+  try {
+    const item = JSON.parse(localStorage.getItem(LAST_KEY));
+    if (item && typeof item.lat === "number" && typeof item.lon === "number") {
+      return item;
+    }
+    return null;
+  } catch (error) {
+    return null;
+  }
 }

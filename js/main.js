@@ -1,7 +1,13 @@
 // main.js — точка входа: роутер и экраны
 import { CITIES, describe } from "./data.js";
 import { getWeather, searchPlaces, getForecast } from "./api.js";
-import { loadFavorites, saveFavorites, isFavorite } from "./storage.js";
+import {
+  loadFavorites,
+  saveFavorites,
+  isFavorite,
+  saveLastPlace,
+  loadLastPlace,
+} from "./storage.js";
 import { el, show, message, retryButton } from "./ui.js";
 import { toDays, forecastList, warmestDay } from "./days.js";
 import { getPosition, nearestCity, watchPlace } from "./geo.js";
@@ -520,6 +526,7 @@ async function locate() {
     if (location.hash !== myHash) {
       return;
     }
+    saveLastPlace(pos);
     await showWeatherAt(pos, `Точность: ±${pos.accuracy} м`);
   } catch (error) {
     if (location.hash !== myHash) {
@@ -527,7 +534,9 @@ async function locate() {
     }
     const again = el("button", "btn", "Попробовать снова");
     again.addEventListener("click", () => locate());
-    show("Рядом со мной", message(`Не получилось: ${error.message}`, "error"), again);
+    const last = loadLastPlace();
+    const actions = last ? [again, lastPlaceButton(last)] : [again];
+    show("Рядом со мной", message(`Не получилось: ${error.message}`, "error"), ...actions);
   }
 }
 
