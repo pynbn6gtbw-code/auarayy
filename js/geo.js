@@ -1,5 +1,3 @@
-// js/geo.js — где пользователь: координаты, расстояние, разрешение
-
 function toPlace(pos) {
   return {
     lat: Number(pos.coords.latitude.toFixed(2)),
