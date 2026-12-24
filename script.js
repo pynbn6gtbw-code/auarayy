@@ -383,26 +383,60 @@ function favCity(f) {
   };
 }
 
-async function showFavorites() {
+let lastRemoved = null;
+
+function removeButton(index) {
+  const btn = el("button", "btn btn-small", "Убрать");
+  btn.addEventListener("click", () => {
+    const list = loadFavorites();
+    lastRemoved = { item: list[index], index };
+    list.splice(index, 1);
+    saveFavorites(list);
+    showFavorites(true);
+  });
+  return btn;
+}
+
+function undoBar() {
+  const bar = el("div", "undo-bar");
+  const text = el("p", "message", `Убрали: ${lastRemoved.item.name}.`);
+  const btn = el("button", "btn btn-small", "Вернуть");
+  btn.addEventListener("click", () => {
+    const list = loadFavorites();
+    list.splice(lastRemoved.index, 0, lastRemoved.item);
+    lastRemoved = null;
+    saveFavorites(list);
+    showFavorites(true);
+  });
+  bar.append(text, btn);
+  return bar;
+}
+
+async function showFavorites(keepUndo = false) {
+  if (keepUndo !== true) {
+    lastRemoved = null;
+  }
+  const top = lastRemoved ? [undoBar()] : [];
+
   const list = loadFavorites();
   if (list.length === 0) {
-    show("Избранное", message("Пока пусто. Откройте город или место и нажмите ☆."));
+    show("Избранное", ...top, message("Пока пусто. Откройте город или место и нажмите ☆."));
     return;
   }
 
   const myHash = location.hash;
   const ul = el("ul", "city-list fav-list");
 
-  const links = list.map((f) => {
-    const li = el("li");
+  const links = list.map((f, i) => {
+    const li = el("li", "fav-row");
     const link = el("a", "city-link", f.name);
     link.href = f.hash;
-    li.append(link);
+    li.append(link, removeButton(i));
     ul.append(li);
     return link;
   });
 
-  show("Избранное", ul);
+  show("Избранное", ...top, ul);
 
   const requests = list.map((f) => getWeather(favCity(f)));
   const results = await Promise.allSettled(requests);
