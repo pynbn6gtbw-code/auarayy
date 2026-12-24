@@ -172,7 +172,14 @@ async function getJson(url) {
     return saved.data;
   }
   console.log(`запрос: ${url}`);
-  const response = await fetch(url);
+
+  let response;
+  try {
+    response = await fetch(url);
+  } catch (error) {
+    throw new Error("нет связи с сервером — проверьте интернет");
+  }
+
   if (!response.ok) {
     throw new Error(`сервер ответил ${response.status}`);
   }
@@ -180,6 +187,23 @@ async function getJson(url) {
   cache.set(url, { time: Date.now(), data });
   return data;
 }
+
+// ===== Полоса офлайна =====
+const OFFLINE_TEXT = "Нет интернета — новые данные не загрузятся";
+const offline = el("p", "offline", OFFLINE_TEXT);
+offline.hidden = navigator.onLine;
+document.body.prepend(offline);
+
+window.addEventListener("offline", () => {
+  offline.hidden = false;
+  console.log("сеть: нет");
+});
+
+window.addEventListener("online", () => {
+  offline.hidden = true;
+  console.log("сеть: есть");
+  router();
+});
 
 // ===== Запрос к Open-Meteo =====
 const FIELDS = ["temperature_2m", "relative_humidity_2m", "weather_code", "wind_speed_10m"];
