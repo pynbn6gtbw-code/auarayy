@@ -225,7 +225,7 @@ async function showCity(slug) {
     showNotFound(); // #/city/paris — такого города нет
     return;
   }
-  const top = tabs(`#/city/${city.slug}`, "now");
+  const top = tabs(`#/city/${city.slug}`, "now", city);
   const myHash = location.hash; // запомнили, на каком экране начали
   show(city.name, message("Загружаем погоду…", "loading"));
   try {
@@ -241,7 +241,7 @@ async function showCity(slug) {
   }
 }
 
-function tabs(base, active) {
+function tabs(base, active, place) {
   const box = el("nav", "tabs");
   const now = el("a", "tab", "Сейчас");
   now.href = base;
@@ -255,6 +255,9 @@ function tabs(base, active) {
   }
 
   box.append(now, week);
+  if (place !== undefined) {
+    box.append(favButton(base, place));
+  }
   return box;
 }
 
@@ -264,7 +267,7 @@ async function showWeek(slug) {
     showNotFound();
     return;
   }
-  const top = tabs(`#/city/${city.slug}`, "week");
+  const top = tabs(`#/city/${city.slug}`, "week", city);
   const myHash = location.hash;
   show(city.name, top, message("Загружаем прогноз…", "loading"));
   try {
@@ -462,7 +465,7 @@ async function showPlace(lat, lon, name) {
     return;
   }
   const encodedName = encodeURIComponent(name || "Место");
-  const top = tabs(`#/place/${lat}/${lon}/${encodedName}`, "now");
+  const top = tabs(`#/place/${lat}/${lon}/${encodedName}`, "now", place);
 
   const myHash = location.hash;
   show(place.name, top, message("Загружаем погоду…", "loading"));
@@ -515,7 +518,7 @@ async function showPlaceWeek(lat, lon, name) {
     return;
   }
   const encodedName = encodeURIComponent(name || "Место");
-  const top = tabs(`#/place/${lat}/${lon}/${encodedName}`, "week");
+  const top = tabs(`#/place/${lat}/${lon}/${encodedName}`, "week", place);
   const myHash = location.hash;
   show(place.name, top, message("Загружаем прогноз…", "loading"));
   try {
@@ -689,6 +692,39 @@ function loadFavorites() {
 function saveFavorites(list) {
   localStorage.setItem(FAV_KEY, JSON.stringify(list));
   console.log(`в избранном: ${list.length}`);
+}
+
+function isFavorite(hash) {
+  return loadFavorites().some((f) => f.hash === hash);
+}
+
+function favButton(hash, place) {
+  const btn = el("button", "fav-btn");
+
+  function paint() {
+    const on = isFavorite(hash);
+    btn.textContent = on ? "★ В избранном" : "☆ В избранное";
+    btn.setAttribute("aria-pressed", String(on));
+  }
+
+  btn.addEventListener("click", () => {
+    let list = loadFavorites();
+    if (isFavorite(hash)) {
+      list = list.filter((f) => f.hash !== hash);
+    } else {
+      list.push({
+        hash,
+        name: place.name,
+        lat: place.lat,
+        lon: place.lon,
+      });
+    }
+    saveFavorites(list);
+    paint();
+  });
+
+  paint();
+  return btn;
 }
 
 // ===== Запуск =====
