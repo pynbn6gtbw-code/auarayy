@@ -673,5 +673,23 @@ function forecastList(days) {
   return list;
 }
 
+const FAV_KEY = "favorites";
+
+function loadFavorites() {
+  try {
+    const raw = localStorage.getItem(FAV_KEY);
+    if (raw === null) return [];
+    const list = JSON.parse(raw);
+    return Array.isArray(list) ? list : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+function saveFavorites(list) {
+  localStorage.setItem(FAV_KEY, JSON.stringify(list));
+  console.log(`в избранном: ${list.length}`);
+}
+
 // ===== Запуск =====
 router(); // первый экран — по адресу, с которым открыли страницу
