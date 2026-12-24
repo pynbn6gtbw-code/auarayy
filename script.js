@@ -842,5 +842,18 @@ function favButton(hash, place) {
   return btn;
 }
 
+window.addEventListener("hashchange", router);
+router();
+
+window.addEventListener("storage", (event) => {
+  if (event.key !== FAVORITES_KEY) return;
+  lastRemoved = null;
+  if (location.hash === "#/favorites") {
+    showFavorites();
+  } else {
+    router();
+  }
+});
+
 // ===== Запуск =====
 router(); // первый экран — по адресу, с которым открыли страницу
