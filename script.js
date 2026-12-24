@@ -341,6 +341,53 @@ async function showCompare() {
 
 ROUTES.compare = showCompare;
 
+function favCity(f) {
+  return {
+    slug: "place",
+    name: f.name,
+    lat: f.lat,
+    lon: f.lon,
+  };
+}
+
+async function showFavorites() {
+  const list = loadFavorites();
+  if (list.length === 0) {
+    show("Избранное", message("Пока пусто. Откройте город или место и нажмите ☆."));
+    return;
+  }
+
+  const myHash = location.hash;
+  const ul = el("ul", "city-list fav-list");
+
+  const links = list.map((f) => {
+    const li = el("li");
+    const link = el("a", "city-link", f.name);
+    link.href = f.hash;
+    li.append(link);
+    ul.append(li);
+    return link;
+  });
+
+  show("Избранное", ul);
+
+  const requests = list.map((f) => getWeather(favCity(f)));
+  const results = await Promise.allSettled(requests);
+  if (location.hash !== myHash) return;
+
+  let okCount = 0;
+  results.forEach((r, i) => {
+    const temp = r.status === "fulfilled" ? r.value?.current?.temperature_2m : undefined;
+    const text = temp !== undefined ? `${Math.round(temp)}°C` : "нет данных";
+    if (text !== "нет данных") okCount += 1;
+    links[i].prepend(el("span", "place-temp", text));
+  });
+
+  console.log(`избранное: ${okCount} из ${list.length} с погодой`);
+}
+
+ROUTES.favorites = showFavorites;
+
 // ===== Поиск: форма → адрес #/search/запрос =====
 function searchForm(value) {
   const form = el("form", "search");
@@ -519,6 +566,7 @@ async function showPlaceWeek(lat, lon, name) {
   }
   const encodedName = encodeURIComponent(name || "Место");
   const top = tabs(`#/place/${lat}/${lon}/${encodedName}`, "week", place);
+
   const myHash = location.hash;
   show(place.name, top, message("Загружаем прогноз…", "loading"));
   try {
