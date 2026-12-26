@@ -1,0 +1,40 @@
+// storage.js — избранное в localStorage
+
+// ===== Избранное: массив в localStorage =====
+const FAV_KEY = 'favorites';
+
+export function loadFavorites() {
+  try {
+    const list = JSON.parse(localStorage.getItem(FAV_KEY));
+    return Array.isArray(list) ? list : []; // null — еще ничего нет
+  } catch (error) {
+    return []; // в хранилище испорченная строка
+  }
+}
+
+export function saveFavorites(list) {
+  localStorage.setItem(FAV_KEY, JSON.stringify(list));
+  console.log(`в избранном: ${list.length}`);
+}
+
+// ===== Кнопка ☆: добавить или убрать из избранного =====
+export function isFavorite(hash) {
+  return loadFavorites().some((f) => f.hash === hash);
+}
+
+// ===== Последнее место: на случай, если геолокация не сработает =====
+const LAST_KEY = 'last-place';
+
+export function saveLastPlace(pos) {
+  const item = { lat: pos.lat, lon: pos.lon, time: Date.now() };
+  localStorage.setItem(LAST_KEY, JSON.stringify(item));
+}
+
+export function loadLastPlace() {
+  try {
+    const item = JSON.parse(localStorage.getItem(LAST_KEY));
+    return item && typeof item.lat === 'number' ? item : null;
+  } catch (error) {
+    return null; // в хранилище мусор
+  }
+}
