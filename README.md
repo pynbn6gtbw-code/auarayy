@@ -1,5 +1,9 @@
 # Ауа райы — погода в городах Казахстана
 
+**Живой сайт:** [https://pynbn6gtbw-code.github.io/auarayy/](https://pynbn6gtbw-code.github.io/auarayy/)
+
+![Скриншот приложения Ауа райы](screenshot.png)
+
 Учебный проект Проекта 3 (SPA на чистом JavaScript с внешним API), уроки 52–58. Урок 52: SPA, маршруты после #, роутер, первый запрос к Open-Meteo, три состояния экрана, Promise.all. Урок 53: поиск любого места — форма, Geocoding API, подсказки. Урок 54: прогноз на 7 дней — вкладки, шкала недели, кэш ответов. Урок 55: избранное в localStorage, понятные ошибки сети, таймаут, мобильная версия. Урок 56: код разложен по ES-модулям в папке js. Урок 57: экран «Рядом» — геолокация, ближайший город, слежение.
 
 ## Как запустить
@@ -17,19 +21,19 @@
 
 ## Файлы
 
-| Файл | Что внутри | На уроке |
-|---|---|---|
-| index.html | шапка с меню (#/, #/cities, #/search, #/here, #/favorites, #/compare, #/about), main#view для экранов, подвал | не меняем |
-| style.css | стили: переменные в :root, карточки, таблица, состояния загрузки и ошибки, избранное, экран «Рядом»; в конце — @media для телефона | урок 57: .here-note, .near |
-| js/main.js | точка входа: роутер и экраны, с урока 57 — экран «Рядом» (showHere); вверху — import из остальных модулей | пишем |
-| js/geo.js | геолокация: export getPosition, distanceKm, nearest, permissionState, watchPlace | урок 57 |
-| js/data.js | города и коды погоды: export CITIES, describe | не меняем |
-| js/api.js | DEMO, адреса Open-Meteo, кэш и таймаут: export getWeather, searchPlaces, getForecast | урок 56 |
-| js/storage.js | избранное и последнее место в localStorage: export loadFavorites, saveFavorites, isFavorite, saveLastPlace, loadLastPlace | урок 56, 57 |
-| js/ui.js | el, show, message, retryButton | урок 56 |
-| js/days.js | прогноз по дням: export toDays, forecastList, warmestDay | урок 56 |
-| demo/ | запасные ответы Open-Meteo: 8 городов, week-….json — прогноз на 7 дней, search.json — поиск, place.json — найденное место | не меняем |
-| images/ | logo.svg — значок, hero.jpg — фон шапки | не меняем |
+| Файл          | Что внутри                                                                                                                         | На уроке                   |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| index.html    | шапка с меню (#/, #/cities, #/search, #/here, #/favorites, #/compare, #/about), main#view для экранов, подвал                      | не меняем                  |
+| style.css     | стили: переменные в :root, карточки, таблица, состояния загрузки и ошибки, избранное, экран «Рядом»; в конце — @media для телефона | урок 57: .here-note, .near |
+| js/main.js    | точка входа: роутер и экраны, с урока 57 — экран «Рядом» (showHere); вверху — import из остальных модулей                          | пишем                      |
+| js/geo.js     | геолокация: export getPosition, distanceKm, nearest, permissionState, watchPlace                                                   | урок 57                    |
+| js/data.js    | города и коды погоды: export CITIES, describe                                                                                      | не меняем                  |
+| js/api.js     | DEMO, адреса Open-Meteo, кэш и таймаут: export getWeather, searchPlaces, getForecast                                               | урок 56                    |
+| js/storage.js | избранное и последнее место в localStorage: export loadFavorites, saveFavorites, isFavorite, saveLastPlace, loadLastPlace          | урок 56, 57                |
+| js/ui.js      | el, show, message, retryButton                                                                                                     | урок 56                    |
+| js/days.js    | прогноз по дням: export toDays, forecastList, warmestDay                                                                           | урок 56                    |
+| demo/         | запасные ответы Open-Meteo: 8 городов, week-….json — прогноз на 7 дней, search.json — поиск, place.json — найденное место          | не меняем                  |
+| images/       | logo.svg — значок, hero.jpg — фон шапки                                                                                            | не меняем                  |
 
 ## Договоренности
 
