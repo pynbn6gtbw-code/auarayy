@@ -19,7 +19,7 @@
 - Место пользователя — navigator.geolocation (только https или localhost), спрашиваем по кнопке на экране «Рядом».
 - Нет интернета — поставьте в js/api.js `const DEMO = true;`: ответы возьмутся из папки demo (тот же формат JSON). Поиск в DEMO знает Алматы, Астану, Караганду и Париж.
 
-## Файлы
+## Как устроен код
 
 | Файл          | Что внутри                                                                                                                         | На уроке                   |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
@@ -58,3 +58,14 @@
 - Урок 58. GitHub Pages и README.
 - Урок 59. Подготовка к защите.
 - Урок 60 (пт 25.12). Защита своих проектов.
+
+## Экраны проекта
+
+- [Главная](https://pynbn6gtbw-code.github.io/auarayy/#/)
+- [Города](https://pynbn6gtbw-code.github.io/auarayy/#/cities)
+- [Поиск](https://pynbn6gtbw-code.github.io/auarayy/#/search)
+- [Погода в Алматы](https://pynbn6gtbw-code.github.io/auarayy/#/city/almaty)
+- [Рядом](https://pynbn6gtbw-code.github.io/auarayy/#/here)
+- [Избранное](https://pynbn6gtbw-code.github.io/auarayy/#/favorites)
+- [Сравнение](https://pynbn6gtbw-code.github.io/auarayy/#/compare)
+- [О проекте](https://pynbn6gtbw-code.github.io/auarayy/#/about)
